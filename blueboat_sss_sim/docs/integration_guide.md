@@ -43,6 +43,29 @@ Headless alternative to the GUI: write a world YAML (see
 `configuration_guide.md`) and `ros2 run blueboat_sss_sim generate_world
 --config my_world.yaml --out ~/worlds/dev/w1`.
 
+**After a launch started by hand, check that Gazebo is gone** (found on srv11, 2026-12-02).
+`ros2 launch` gives its processes 5 s after a SIGINT (Ctrl-C), then sends SIGTERM to the
+`ruby … gz sim` wrapper it started. The Gazebo **server** is a child of that wrapper and can
+survive it (its parent is then process 1). It keeps simulating and publishing on the same
+`GZ_PARTITION`, so **the next launch on that partition talks to the old world**: the first
+odometry stamp is hundreds or thousands of seconds instead of about 0.1 s, the boat does not
+start at the spawn, and the sonar's rows carry the old clock. Five such servers were left by
+five hand launches in one afternoon, and six runs made against them had to be thrown away.
+
+- Before a start and after a stop, list what is left on the partition and stop it:
+  ```bash
+  pgrep -af "gz sim"                       # every Gazebo of this machine, any partition
+  grep -lz "GZ_PARTITION=$GZ_PARTITION" /proc/[0-9]*/environ 2>/dev/null    # this partition's processes
+  ```
+  Stop a leftover with `kill <pid>` (SIGTERM), then `kill -9 <pid>` if it is still there after
+  5 s. On a machine with other runs, never `pkill gz`: select by partition.
+- Runs made through `tools/sim_record/record_run.py` (superproject) stop their launch through
+  MCS's own stop, and the recorder lists what is still running at the end (`run.json`
+  `left_running`, and a line in its log): read it.
+- A launch started from a script in the background needs SIGINT at its default action and a
+  standard input that is not a terminal (`setsid … < /dev/null &`), or `ros2 launch` does not
+  pass the SIGINT on to its nodes.
+
 ## 2b. The ray-cast sensor in a slowed simulation (2026-11-07)
 
 The launches take `sonar_renderer:=raycast`, together with `real_time_factor:=` (0.01–1.0, default 1).
