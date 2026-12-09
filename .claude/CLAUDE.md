@@ -24,8 +24,9 @@ Simulated results follow `../SIM_VALIDITY_CONDITIONS.md` (superproject root).
 §3 (3.1–3.5) → `.claude/interface.md`; §4 (NC #1–#17) → `.claude/constraints.md`; §5, §6 → `.claude/data-config.md`.
 A citation such as "simCLAUDE.md §3.1" or "NC #15" finds its full text there.*
 
-**Detail loads by itself:** each `.claude/rules/*.md` is a path-scoped rule that imports one `.claude/` topic
-file when you read or edit a matching file; the tables below name the same files for reading by hand.
+**Detail on demand:** each `.claude/rules/*.md` is a path-scoped rule that, when you read or edit a matching file,
+names one `.claude/` topic file to Read (it does not `@`-import it: an import there loaded the file into every
+session, 2026-12-06); the tables below name the same files.
 
 ## 0. Frozen (2026-11-18) — read first
 
