@@ -50,6 +50,14 @@ run_context       run metadata (b64:-encoded JSON) from full_mission_launch
 subscribes gz ``/ocean_current`` unconditionally.
 """
 
+# ROS isolation (2026-12-11): every process of this launch joins ROS on this PC only,
+# whatever the shell that started it says.
+import os as _os
+
+_os.environ["ROS_AUTOMATIC_DISCOVERY_RANGE"] = "LOCALHOST"
+for _var in ("ROS_STATIC_PEERS", "ROS_LOCALHOST_ONLY"):
+    _os.environ.pop(_var, None)
+
 # ROS is needed to *launch*, not to import this module (see the same guard in
 # sss_sim_launch.py). `wrench_bridges` below does need it -- it returns
 # GazeboBridge objects -- and says so rather than failing obscurely.
